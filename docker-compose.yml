@@ -1,0 +1,21 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      PUBLIC_DEMO: ${PUBLIC_DEMO:-true}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      STT_MODEL: ${STT_MODEL:-gpt-transcribe}
+      EXTRACT_MODEL: ${EXTRACT_MODEL:-gpt-4o-mini}
+      TTS_MODEL: ${TTS_MODEL:-gpt-4o-mini-tts}
+      TTS_VOICE: ${TTS_VOICE:-coral}
+      AUDIO_RETENTION_HOURS: ${AUDIO_RETENTION_HOURS:-24}
+      ORDER_RETENTION_DAYS: ${ORDER_RETENTION_DAYS:-7}
+      DATA_DIR: /app/data
+    volumes:
+      - orders:/app/data
+    restart: unless-stopped
+volumes:
+  orders:

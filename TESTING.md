@@ -1,0 +1,32 @@
+# Verification record - November 27, 2026
+
+## Verified locally
+
+`npm test`: **23 passed, 0 failed, 0 skipped** on Node.js 24.16.0, Windows.
+
+- Ten synthetic Hinglish text phrases: six complete orders, ambiguous Sharma, generic soap brand, conflicting `das ya bees`, and an unknown product. The expected unresolved fields remain unresolved. These are text-rule tests, not ten spoken-audio accuracy trials.
+- Fresh keyless process startup and full HTTP flow: extract, no premature persistence, line-only correction, stale revision rejection, explicit review, explicit confirmation, duplicate-confirm idempotency, cross-session isolation, dispatch readback stage, explicit dispatch confirm, rejection of repeated dispatch and mismatched parties.
+- A new server process on the same temporary SQLite database retains the confirmed order and dispatch.
+- Actual FFmpeg/FFprobe decoding of synthetic MP3, M4A and OGG. Forty-six-second synthetic WAV splits into two chunks. A 601-second file is rejected. STT multipart upload, strict JSON extraction and TTS response wiring use a local mock HTTP provider. A simulated 503 preserves the original for retry. No paid model was called.
+- Numbers, invalid dates, missing fields, fuzzy suggestions without auto-selection, evidence grounding, bounded readback line length, ignored bargaining and CSV formula neutralization.
+
+Browser interaction on the actual running SQLite app:
+
+- Loaded the keyless home screen.
+- Captured the first synthetic order; visible transcript and understood fields.
+- Changed the first line from 10 to 8 cartons; second line stayed 5 cartons.
+- Checked all values and confirmed; parchi displayed the saved SQLite record.
+- Downloaded and inspected the real CSV: S01 = 8 carton, O02 = 5 carton, matching delivery date.
+- Prepared and confirmed `ABC ka maal gaya, rickshaw se`; status became dispatched with today's IST date.
+- Conflicting quantity and generic soap brand showed one yellow clarification; answering resolved only the selected field.
+- Tested the 390 x 844 mobile breakpoint; the layout used one column and DOM scroll width equalled viewport width (no horizontal overflow).
+
+## Not yet verified
+
+- **Clean Docker build/startup**: this computer has no Docker installation or WSL runtime. Dockerfile, Compose, health check, persistent volume and fresh-checkout GitHub Actions workflow are supplied, but are not a recorded successful container run. Run the workflow or `docker compose up --build -d --wait` on a Docker host before submission.
+- **Real voice service and recognition accuracy**: no API key was supplied. Provider wiring was tested with a mock only. No claim about noisy shops, regional accents, acoustic confidence, processing speed or per-order cost.
+- Physical printer output. The A5 print stylesheet and parchi UI are implemented; a paper print was not made.
+- BUSY import compatibility, direct integration, tax invoice validity, shop pilot outcomes and customer willingness to pay.
+- Public/unlisted YouTube upload and competition submission. Preparing a video file does not create a YouTube URL.
+
+Always inspect actual CI results. A committed workflow alone does not prove Docker startup. Public hosted sample uses browser storage; it does not claim to use SQLite or real audio.

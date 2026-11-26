@@ -1,0 +1,22 @@
+name: Verify fresh keyless startup
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm test
+      - name: Build and boot with no keys
+        run: docker compose up --build -d --wait
+      - name: Verify running container flow
+        run: BASE_URL=http://127.0.0.1:3000 node test/smoke.mjs
+      - name: Verify SQLite survives restart
+        run: |
+          docker compose restart
+          sleep 5
+          BASE_URL=http://127.0.0.1:3000 EXPECT_PERSISTED=1 node test/smoke.mjs
+      - if: always()
+        run: docker compose down -v

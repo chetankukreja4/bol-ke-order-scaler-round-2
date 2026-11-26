@@ -1,0 +1,9 @@
+{
+  "name": "bol-ke-order",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A consent-first Hinglish wholesale order prototype for Scaler Round 2",
+  "engines": { "node": ">=24" },
+  "scripts": { "start": "node --env-file-if-exists=.env server.mjs", "test": "node --test test/*.test.mjs" }
+}
