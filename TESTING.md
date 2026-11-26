@@ -21,13 +21,14 @@ Browser interaction on the actual running SQLite app:
 - Prepared and confirmed `ABC ka maal gaya, rickshaw se`; status became dispatched with today's IST date.
 - Conflicting quantity and generic soap brand showed one yellow clarification; answering resolved only the selected field.
 - Tested the 390 x 844 mobile breakpoint; the layout used one column and DOM scroll width equalled viewport width (no horizontal overflow).
+- Hosted-build browser test: toggled light and dark, reloaded to verify persistence, transcribed the generated English audio sample locally, and confirmed the resulting ABC Traders order with 20 kg of sugar.
 
 ## Not yet verified
 
 - **Clean Docker build/startup**: this computer has no Docker installation or WSL runtime. Dockerfile, Compose, health check, persistent volume and fresh-checkout GitHub Actions workflow are supplied, but are not a recorded successful container run. Run the workflow or `docker compose up --build -d --wait` on a Docker host before submission.
-- **Real voice service and recognition accuracy**: no API key was supplied. Provider wiring was tested with a mock only. No claim about noisy shops, regional accents, acoustic confidence, processing speed or per-order cost.
+- **Private voice provider and real-world recognition accuracy**: no API key was supplied. Private provider wiring was tested against a mock. The browser model was exercised with a generated sample. Live microphone capture and recognition in noisy shops or across regional accents remain unverified.
 - Physical printer output. The A5 print stylesheet and parchi UI are implemented; a paper print was not made.
 - BUSY import compatibility, direct integration, tax invoice validity, shop pilot outcomes and customer willingness to pay.
 - Public/unlisted YouTube upload and competition submission. Preparing a video file does not create a YouTube URL.
 
-Always inspect actual CI results. A committed workflow alone does not prove Docker startup. Public hosted sample uses browser storage; it does not claim to use SQLite or real audio.
+Always inspect actual CI results. The public demo uses browser storage and processes short audio locally. The private app uses SQLite.

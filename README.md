@@ -4,7 +4,7 @@ Speak. Check. Confirm. A fresh Scaler Round 2 prototype for Indian wholesale cou
 
 One flow: capture an order, check its transcript and catalog matches, clarify one detail at a time, confirm, print a parchi or download a CSV review sheet, then confirm dispatch. No dues, payments, inventory or direct billing integration.
 
-[Open the public synthetic sample](https://bol-ke-order-scaler-2026.chetankukraja-ck.chatgpt.site). It uses browser storage; the Docker app below uses SQLite.
+[Open the public sample](https://bol-ke-order-scaler-2026.chetankukraja-ck.chatgpt.site). Use fictional orders only. The hosted version uses browser storage and can transcribe short microphone recordings on the device. The Docker app below uses SQLite. The theme switch follows your system preference until you choose a theme.
 
 ## Start with no keys
 
@@ -40,7 +40,7 @@ Voice answers, corrections and dispatch updates use STT followed by deterministi
 
 ## Public URL vs Docker app
 
-The optional hosted public sample uses the exact same UI and deterministic rules, with synthetic text only and browser-local confirmed orders. It is deliberately labelled **PUBLIC SAMPLE**. It has no voice key, customer recording upload, shared database, or production claim. `node build-demo.mjs` creates this static build in `dist/`.
+The hosted public sample uses the same deterministic rules and stores confirmed orders in the browser. Use **Order bolo** to start and stop a microphone recording (20 seconds max), **Try a spoken sample** to transcribe a generated recording, or **Try sample order** to skip speech. First use downloads the pinned Transformers.js runtime and quantized multilingual Whisper Tiny model (roughly 60 MB). Audio is decoded and transcribed locally in a browser worker. The demo does not upload recordings or send transcripts to a model service. Microphone permission, WebAssembly, and support for the recorded audio format vary by browser. A supported local system voice is required for spoken readback. Customer call uploads are available in the private app. `node build-demo.mjs` builds the static demo in `dist/`.
 
 The Docker app is the full server implementation with SQLite and configurable STT / JSON extraction / TTS. Default Compose binds only to 127.0.0.1. Do not expose private mode on the public internet: this no-login prototype has device-session isolation, not production authentication, authorization, abuse prevention or encrypted storage.
 

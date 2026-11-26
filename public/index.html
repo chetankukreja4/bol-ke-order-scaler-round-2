@@ -2,7 +2,7 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#153e37"><meta name="description" content="Speak. Check. Confirm. A wholesale order assistant prototype."><title>Bol-ke-Order · Speak. Check. Confirm.</title><link rel="stylesheet" href="/style.css"></head>
 <body>
-<header class="topbar"><a class="brand" href="/" aria-label="Bol-ke-Order home"><span class="brandmark">b.</span><span>Bol-ke-Order<small>YOUR COUNTER, LESS PAPERWORK</small></span></a><span class="pill" id="mode">Connecting…</span></header>
+<header class="topbar"><a class="brand" href="/" aria-label="Bol-ke-Order home"><span class="brandmark">b.</span><span>Bol-ke-Order<small>YOUR COUNTER, LESS PAPERWORK</small></span></a><div class="topActions"><span class="pill" id="mode">Connecting…</span><button type="button" class="themeToggle" id="themeToggle" aria-label="Dark theme" aria-pressed="false" title="Switch theme"><span aria-hidden="true" id="themeIcon">☾</span></button></div></header>
 <main>
   <div class="intro"><div><p class="eyebrow">MADE FOR THE WHOLESALE COUNTER</p><h1>Order aaya?<br><em>Bas bol do.</em></h1><p class="lead">Turn a spoken order into a checked parchi.<br>One detail at a time. Your final say.</p></div><div class="intro-note"><span class="tinywave">▂ ▅ ▃ █ ▅ ▂ ▆</span><p>Speak in Hinglish.<br>Check every quantity.<br><strong>“Haan, pakka.” Then save.</strong></p></div></div>
   <div class="notice" id="modeNote">Loading mode…</div>
@@ -10,12 +10,14 @@
   <div class="workspace">
     <section class="card capture" aria-labelledby="captureTitle"><div class="sectionhead"><span class="eyebrow">NEW ORDER</span><span class="microbadge">HINDI + ENGLISH</span></div><h2 id="captureTitle">Your voice. Your order.</h2>
       <p class="muted">“ABC ko das carton Lux sabun, kal.”</p>
-      <label class="consent"><input id="consent" type="checkbox"><span>I have consent to record and process this audio.<small>Customer calls need the customer’s consent. Private mode sends audio to the configured voice provider.</small></span></label>
+      <label class="consent"><input id="consent" type="checkbox"><span id="consentLabel">I have consent to record and process this audio.<small>Customer calls need the customer’s consent. Private mode sends audio to the configured voice provider.</small></span></label>
       <button class="record" id="record" aria-label="Hold to speak an order"><svg width="28" height="36" viewBox="0 0 28 36" aria-hidden="true"><rect x="9" y="1" width="10" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M3 16v3a11 11 0 0 0 22 0v-3M14 30v5M8 35h12" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><strong>Order bolo</strong><span>Hold to speak · release to check</span></button>
-      <div class="voicebar"><span class="dot"></span><span id="recordStatus">Ready when you are</span></div>
-      <button class="secondary full" id="uploadButton">↑ &nbsp; Upload call recording or voice note</button><input id="upload" type="file" accept=".m4a,.ogg,.mp3,.wav,.webm,.mp4" hidden>
-      <p class="fine center">M4A, OGG or MP3 · up to 10 minutes · 25 MB max</p>
-      <div id="retained" hidden class="retained"><strong>Recording kept on this device</strong><audio id="playback" controls></audio><div class="buttonrow"><button id="retryAudio" class="secondary">Retry audio</button><button id="deleteAudio" class="textbutton">Delete recording</button></div><p class="fine">Deleted after success or within 24 hours. Failed server audio: <span id="audioHours">24</span> hours.</p></div>
+      <div class="voicebar"><span class="dot"></span><span id="recordStatus" role="status">Ready when you are</span></div>
+      <div id="uploadArea"><button class="secondary full" id="uploadButton">↑ &nbsp; Upload call recording or voice note</button><input id="upload" type="file" accept=".m4a,.ogg,.mp3,.wav,.webm,.mp4" hidden>
+      <p class="fine center">M4A, OGG or MP3 · up to 10 minutes · 25 MB max</p></div>
+      <div id="audioSampleArea" hidden><button class="secondary full" id="tryAudioSample">Try a spoken sample</button>
+      <p class="fine center">First use downloads a speech model (about 60 MB). Call recording uploads are available in the private app.</p></div>
+      <div id="retained" hidden class="retained"><strong>Recording kept on this device</strong><audio id="playback" controls></audio><div class="buttonrow"><button id="retryAudio" class="secondary">Retry audio</button><button id="deleteAudio" class="textbutton">Delete recording</button></div><p class="fine" id="retentionNote">Deleted after success or within 24 hours. Failed server audio: <span id="audioHours">24</span> hours.</p></div>
       <div class="divider"><span>TRY IT WITHOUT A KEY</span></div>
       <label class="fieldlabel" for="sample">Synthetic sample order</label><select id="sample"></select><button class="samplebutton full" id="trySample">Try sample order <span>→</span></button>
       <details id="manual"><summary>Type an order instead</summary><label class="fieldlabel" for="typed">Hinglish order text</label><textarea id="typed" rows="3" placeholder="ABC ko das carton Lux sabun, kal"></textarea><button class="secondary full" id="extract">Check typed order</button></details>

@@ -21,7 +21,7 @@ export const parties = [
 const hindi = {'एक':'ek','दो':'do','तीन':'teen','चार':'chaar','पांच':'paanch','पाँच':'paanch','छह':'chhe','सात':'saat','आठ':'aath','नौ':'nau','दस':'das','बीस':'bees','पच्चीस':'pachees','साबुन':'sabun','तेल':'tel','कल':'kal','आज':'aaj','कार्टन':'carton','पेटी':'peti','किलो':'kg','नमक':'namak','चीनी':'chini','लक्स':'lux','हाँ':'haan','पक्का':'pakka','नहीं':'nahi','चावल':'chawal','आटा':'atta','परसों':'parso','एबीसी':'abc'};
 export function norm(s='') {
   return String(s).toLowerCase().replace(/[०-९]/g,x=>String('०१२३४५६७८९'.indexOf(x)))
-    .replace(/[\u0900-\u097f]+/g,x=>hindi[x]||x).replace(/(?<!\d)\.|\.(?!\d)/g,' ').replace(/[^\p{L}\p{N}.\- ]/gu,' ').replace(/\s+/g,' ').trim();
+    .replace(/[\u0900-\u097f]+/g,x=>hindi[x]||x).replace(/(?<!\d)\.|\.(?!\d)/g,' ').replace(/[^\p{L}\p{N}.\- ]/gu,' ').replace(/\s+/g,' ').replace(/\ba b c\b/g,'abc').trim();
 }
 const numbers={ek:1,one:1,do:2,two:2,teen:3,three:3,char:4,chaar:4,four:4,panch:5,paanch:5,five:5,chhe:6,che:6,six:6,saat:7,seven:7,aath:8,ath:8,eight:8,nau:9,nine:9,das:10,dus:10,ten:10,gyarah:11,eleven:11,barah:12,twelve:12,pandra:15,pandrah:15,fifteen:15,bees:20,twenty:20,pachees:25,pachis:25,pachchees:25,'twenty five':25,tees:30,thirty:30,pachas:50,fifty:50,sau:100,hundred:100};
 export function quantity(s) {
@@ -29,7 +29,7 @@ export function quantity(s) {
   if(/^\d+(\.\d+)?$/.test(t)) {const n=Number(t);return n>0&&n<=1000000?n:null;}
   return null;
 }
-const unitMap={carton:'carton',cartons:'carton',peti:'carton',box:'box',boxes:'box',kg:'kg',kilo:'kg',kilogram:'kg',packet:'packet',packets:'packet',piece:'piece',pieces:'piece',pcs:'piece',litre:'litre',liter:'litre',litres:'litre',bottle:'bottle',bottles:'bottle',bag:'bag',bags:'bag'};
+const unitMap={carton:'carton',cartons:'carton',peti:'carton',box:'box',boxes:'box',kg:'kg',kilo:'kg',kilogram:'kg',kilograms:'kg',packet:'packet',packets:'packet',piece:'piece',pieces:'piece',pcs:'piece',litre:'litre',liter:'litre',litres:'litre',bottle:'bottle',bottles:'bottle',bag:'bag',bags:'bag'};
 export function unit(s){return unitMap[norm(s)]||null;}
 export function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
 export function dateValue(raw,base=today()) {
@@ -40,7 +40,7 @@ export function dateValue(raw,base=today()) {
 }
 function distance(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]));return d[a.length][b.length];}
 function score(a,b){return 1-distance(a,b)/Math.max(a.length,b.length,1);}
-const fillers=new Set(['aur','and','bhejna','bhej','dena','de','do','kal','aaj','parso','tomorrow','today','please','chahiye','delivery','ko','ke','liye']);
+const fillers=new Set(['aur','and','bhejna','bhej','dena','de','do','kal','aaj','parso','tomorrow','today','please','chahiye','delivery','ko','ke','liye','of']);
 export function matches(raw) {
   const t=norm(raw), words=t.split(' ').filter(w=>!fillers.has(w));
   const ranked=catalog.map(p=>{const nameWords=norm(p.name).split(' ');const tokens=[...p.aliases,...nameWords];const exact=words.length>0&&words.every(w=>tokens.includes(w));const brand=words.filter(w=>!['soap','sabun','oil','tel','rice','chawal','atta','flour','biscuit','biscuits','tea','chai','paste','toothpaste','detergent'].includes(w));return {...p,exact,score:exact?1:Math.max(...tokens.map(a=>score(words.join(' '),a))),brand:brand.length};}).sort((a,b)=>b.score-a.score||a.code.localeCompare(b.code));
