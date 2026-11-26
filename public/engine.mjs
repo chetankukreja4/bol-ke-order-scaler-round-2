@@ -21,7 +21,7 @@ export const parties = [
 const hindi = {'एक':'ek','दो':'do','तीन':'teen','चार':'chaar','पांच':'paanch','पाँच':'paanch','छह':'chhe','सात':'saat','आठ':'aath','नौ':'nau','दस':'das','बीस':'bees','पच्चीस':'pachees','साबुन':'sabun','तेल':'tel','कल':'kal','आज':'aaj','कार्टन':'carton','पेटी':'peti','किलो':'kg','नमक':'namak','चीनी':'chini','लक्स':'lux','हाँ':'haan','पक्का':'pakka','नहीं':'nahi','चावल':'chawal','आटा':'atta','परसों':'parso','एबीसी':'abc'};
 export function norm(s='') {
   return String(s).toLowerCase().replace(/[०-९]/g,x=>String('०१२३४५६७८९'.indexOf(x)))
-    .replace(/[\u0900-\u097f]+/g,x=>hindi[x]||x).replace(/[^\p{L}\p{N}.\- ]/gu,' ').replace(/\s+/g,' ').trim();
+    .replace(/[\u0900-\u097f]+/g,x=>hindi[x]||x).replace(/(?<!\d)\.|\.(?!\d)/g,' ').replace(/[^\p{L}\p{N}.\- ]/gu,' ').replace(/\s+/g,' ').trim();
 }
 const numbers={ek:1,one:1,do:2,two:2,teen:3,three:3,char:4,chaar:4,four:4,panch:5,paanch:5,five:5,chhe:6,che:6,six:6,saat:7,seven:7,aath:8,ath:8,eight:8,nau:9,nine:9,das:10,dus:10,ten:10,gyarah:11,eleven:11,barah:12,twelve:12,pandra:15,pandrah:15,fifteen:15,bees:20,twenty:20,pachees:25,pachis:25,pachchees:25,'twenty five':25,tees:30,thirty:30,pachas:50,fifty:50,sau:100,hundred:100};
 export function quantity(s) {
@@ -52,7 +52,7 @@ const unitPattern=Object.keys(unitMap).sort((a,b)=>b.length-a.length).join('|');
 // Keyless mode is a constrained grammar, never pretend that audio was transcribed.
 export function sampleExtract(text) {
   const t=norm(text);const date=t.match(/\b(day after tomorrow|tomorrow|today|parso|kal|aaj|\d{4}-\d{2}-\d{2})\b/)?.[1]||'';
-  const re=new RegExp('\\b('+numPattern+')(?:\\s+(ya|or)\\s+('+numPattern+'))?\\s+('+unitPattern+')\\b','g');
+  const re=new RegExp('(?<![\\w.\\-])('+numPattern+')(?:\\s+(ya|or)\\s+('+numPattern+'))?\\s+('+unitPattern+')\\b','g');
   const found=[...t.matchAll(re)],items=[];
   for(let i=0;i<found.length;i++) {const m=found[i];let name=t.slice(m.index+m[0].length,found[i+1]?.index??t.length).split(/\b(?:kal|aaj|parso|tomorrow|today|rate|discount|bhaav|bargain)\b/)[0];name=name.replace(/\b(aur|and|bhejna|bhej|dena|chahiye|please)\b/g,' ').trim();items.push({item:name,quantity:m[3]?`${m[1]} ya ${m[3]}`:m[1],unit:m[4],evidence:m[0]+' '+name});}
   const before=t.slice(0,found[0]?.index??t.length).replace(/\b(wale|ko|ke|liye|order|ji)\b/g,' ').trim();
@@ -61,7 +61,7 @@ export function sampleExtract(text) {
 export function makeDraft(raw,transcript,base=today()) {
   if(!raw||typeof raw.party!=='string'||!Array.isArray(raw.items)||raw.items.length>50)throw Error('Order fields invalid. Please retry.');
   const p=partyMatches(raw.party);
-  const items=raw.items.map((x,i)=>{const m=matches(String(x.item||''));const q=quantity(x.quantity);const evidence=norm(x.evidence||'');const grounded=!!evidence&&norm(transcript).includes(evidence)&&norm(evidence).includes(norm(x.quantity));return {line:i+1,heard:String(x.item||''),quantity:grounded?q:null,quantityHeard:String(x.quantity||''),unit:unit(x.unit),code:m.selected?.code||null,name:m.selected?.name||null,options:m.options.map(p=>({code:p.code,name:p.name})),reviewed:false};});
+  const items=raw.items.map((x,i)=>{const m=matches(String(x.item||''));const q=quantity(x.quantity);const evidence=norm(x.evidence||'');const grounded=!!evidence&&norm(transcript).includes(evidence)&&(' '+evidence+' ').includes(' '+norm(x.quantity)+' ');return {line:i+1,heard:String(x.item||''),quantity:grounded?q:null,quantityHeard:String(x.quantity||''),unit:unit(x.unit),code:m.selected?.code||null,name:m.selected?.name||null,options:m.options.map(p=>({code:p.code,name:p.name})),reviewed:false};});
   return {transcript,party:p.selected?.id||null,partyHeard:raw.party,partyOptions:p.options,items,date:dateValue(raw.delivery_date,base),dateHeard:raw.delivery_date||'',unclear:!!raw.unclear,reviewed:false};
 }
 export function question(d) {

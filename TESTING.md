@@ -2,7 +2,7 @@
 
 ## Verified locally
 
-`npm test`: **23 passed, 0 failed, 0 skipped** on Node.js 24.16.0, Windows.
+`npm test`: **25 passed, 0 failed, 0 skipped** on Node.js 24.16.0, Windows.
 
 - Ten synthetic Hinglish text phrases: six complete orders, ambiguous Sharma, generic soap brand, conflicting `das ya bees`, and an unknown product. The expected unresolved fields remain unresolved. These are text-rule tests, not ten spoken-audio accuracy trials.
 - Fresh keyless process startup and full HTTP flow: extract, no premature persistence, line-only correction, stale revision rejection, explicit review, explicit confirmation, duplicate-confirm idempotency, cross-session isolation, dispatch readback stage, explicit dispatch confirm, rejection of repeated dispatch and mismatched parties.
