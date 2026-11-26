@@ -4,6 +4,8 @@ Speak. Check. Confirm. A fresh Scaler Round 2 prototype for Indian wholesale cou
 
 One flow: capture an order, check its transcript and catalog matches, clarify one detail at a time, confirm, print a parchi or download a CSV review sheet, then confirm dispatch. No dues, payments, inventory or direct billing integration.
 
+[Open the public synthetic sample](https://bol-ke-order-scaler-2026.chetankukraja-ck.chatgpt.site). It uses browser storage; the Docker app below uses SQLite.
+
 ## Start with no keys
 
 Install Docker with Compose, then run in this directory:

@@ -8,6 +8,7 @@
 - Fresh keyless process startup and full HTTP flow: extract, no premature persistence, line-only correction, stale revision rejection, explicit review, explicit confirmation, duplicate-confirm idempotency, cross-session isolation, dispatch readback stage, explicit dispatch confirm, rejection of repeated dispatch and mismatched parties.
 - A new server process on the same temporary SQLite database retains the confirmed order and dispatch.
 - Actual FFmpeg/FFprobe decoding of synthetic MP3, M4A and OGG. Forty-six-second synthetic WAV splits into two chunks. A 601-second file is rejected. STT multipart upload, strict JSON extraction and TTS response wiring use a local mock HTTP provider. A simulated 503 preserves the original for retry. No paid model was called.
+- The real private server also passed synthetic audio upload with a mock service: missing consent rejected; failed processing retained the server original; retry succeeded and deleted it; voice correction bypassed the extraction LLM and changed only one line; no order saved until review and confirmation; voice dispatch required a separate confirmation; the TTS endpoint returned audio.
 - Numbers, invalid dates, missing fields, fuzzy suggestions without auto-selection, evidence grounding, bounded readback line length, ignored bargaining and CSV formula neutralization.
 
 Browser interaction on the actual running SQLite app:
