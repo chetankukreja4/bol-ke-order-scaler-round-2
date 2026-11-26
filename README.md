@@ -6,6 +6,11 @@ One flow: capture an order, check its transcript and catalog matches, clarify on
 
 [Open the public sample](https://bol-ke-order-scaler-2026.chetankukraja-ck.chatgpt.site). Use fictional orders only. The hosted version uses browser storage and can transcribe short microphone recordings on the device. The Docker app below uses SQLite. The theme switch follows your system preference until you choose a theme.
 
+The workspace has six pages: **New order**, **Review**, **Orders**, **Dispatch**, **Items** and **Add item**. Every page is reachable from the navigation.
+
+- In **New order**, paste plain text from Samsung, another phone, or a transcription tool. The browser demo and keyless app use rules for short orders with a party, quantity and unit before each item, and a delivery date. Multiple speaker lines are supported, but free-form transcripts may need corrections. Private mode with a configured provider uses the same extraction as uploaded audio after you confirm permission.
+- In **Items**, search by name, code or alias. Open **Add item** for new items or **Edit** to update or remove an existing item. New drafts use the current catalog. Existing drafts and confirmed orders retain the catalog details they started with. Catalog edits are scoped to this browser on the demo and to the current browser session in the private SQLite app.
+
 ## Start with no keys
 
 Install Docker with Compose, then run in this directory:

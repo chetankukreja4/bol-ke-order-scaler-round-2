@@ -2,37 +2,92 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#153e37"><meta name="description" content="Speak. Check. Confirm. A wholesale order assistant prototype."><title>Bol-ke-Order · Speak. Check. Confirm.</title><link rel="stylesheet" href="/style.css"></head>
 <body>
-<header class="topbar"><a class="brand" href="/" aria-label="Bol-ke-Order home"><span class="brandmark">b.</span><span>Bol-ke-Order<small>YOUR COUNTER, LESS PAPERWORK</small></span></a><div class="topActions"><span class="pill" id="mode">Connecting…</span><button type="button" class="themeToggle" id="themeToggle" aria-label="Dark theme" aria-pressed="false" title="Switch theme"><span aria-hidden="true" id="themeIcon">☾</span></button></div></header>
+<header class="topbar"><a class="brand" href="#capture" aria-label="Bol-ke-Order home"><span class="brandmark" aria-hidden="true">b.</span><span>Bol-ke-Order</span></a><div class="topActions"><span class="pill" id="mode">Connecting…</span><button type="button" class="themeToggle" id="themeToggle" aria-label="Dark theme" aria-pressed="false" title="Switch theme"><span aria-hidden="true" id="themeIcon">☾</span></button></div></header>
 <main>
-  <div class="intro"><div><p class="eyebrow">MADE FOR THE WHOLESALE COUNTER</p><h1>Order aaya?<br><em>Bas bol do.</em></h1><p class="lead">Turn a spoken order into a checked parchi.<br>One detail at a time. Your final say.</p></div><div class="intro-note"><span class="tinywave">▂ ▅ ▃ █ ▅ ▂ ▆</span><p>Speak in Hinglish.<br>Check every quantity.<br><strong>“Haan, pakka.” Then save.</strong></p></div></div>
-  <div class="notice" id="modeNote">Loading mode…</div>
-  <ol class="steps" aria-label="Order progress"><li class="active" data-step="0"><b>1</b> Speak</li><li data-step="1"><b>2</b> Check</li><li data-step="2"><b>3</b> Confirm</li><li data-step="3"><b>4</b> Parchi</li></ol>
-  <div class="workspace">
-    <section class="card capture" aria-labelledby="captureTitle"><div class="sectionhead"><span class="eyebrow">NEW ORDER</span><span class="microbadge">HINDI + ENGLISH</span></div><h2 id="captureTitle">Your voice. Your order.</h2>
-      <p class="muted">“ABC ko das carton Lux sabun, kal.”</p>
+  <nav class="pageNav" aria-label="Main navigation">
+    <a href="#capture" aria-current="page">New order</a><a href="#review">Review</a><a href="#orders">Orders</a>
+    <a href="#dispatch">Dispatch</a><a href="#items">Items</a><a href="#item-editor">Add item</a>
+  </nav>
+  <section data-page="capture" aria-labelledby="capturePageTitle">
+    <div class="pageHeading pageHeadingAction"><div><h1 id="capturePageTitle">New order</h1><p>Speak an order, use a recording, or paste a call transcript.</p></div><button class="secondary" id="jumpToTranscript" type="button">Paste transcript</button></div>
+    <div class="notice" id="modeNote">Loading mode…</div>
+    <div class="captureGrid">
+    <section class="card capture" aria-labelledby="captureTitle"><h2 id="captureTitle">Voice or recording</h2>
       <label class="consent"><input id="consent" type="checkbox"><span id="consentLabel">I have consent to record and process this audio.<small>Customer calls need the customer’s consent. Private mode sends audio to the configured voice provider.</small></span></label>
-      <button class="record" id="record" aria-label="Hold to speak an order"><svg width="28" height="36" viewBox="0 0 28 36" aria-hidden="true"><rect x="9" y="1" width="10" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M3 16v3a11 11 0 0 0 22 0v-3M14 30v5M8 35h12" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><strong>Order bolo</strong><span>Hold to speak · release to check</span></button>
+      <button class="record" id="record" aria-label="Hold to speak an order"><span aria-hidden="true" class="voiceSymbol">🎙</span><strong>Record order</strong><span>Hold to speak · release to check</span></button>
       <div class="voicebar"><span class="dot"></span><span id="recordStatus" role="status">Ready when you are</span></div>
       <div id="uploadArea"><button class="secondary full" id="uploadButton">↑ &nbsp; Upload call recording or voice note</button><input id="upload" type="file" accept=".m4a,.ogg,.mp3,.wav,.webm,.mp4" hidden>
       <p class="fine center">M4A, OGG or MP3 · up to 10 minutes · 25 MB max</p></div>
       <div id="audioSampleArea" hidden><button class="secondary full" id="tryAudioSample">Try a spoken sample</button>
       <p class="fine center">First use downloads a speech model (about 60 MB). Call recording uploads are available in the private app.</p></div>
       <div id="retained" hidden class="retained"><strong>Recording kept on this device</strong><audio id="playback" controls></audio><div class="buttonrow"><button id="retryAudio" class="secondary">Retry audio</button><button id="deleteAudio" class="textbutton">Delete recording</button></div><p class="fine" id="retentionNote">Deleted after success or within 24 hours. Failed server audio: <span id="audioHours">24</span> hours.</p></div>
-      <div class="divider"><span>TRY IT WITHOUT A KEY</span></div>
-      <label class="fieldlabel" for="sample">Synthetic sample order</label><select id="sample"></select><button class="samplebutton full" id="trySample">Try sample order <span>→</span></button>
-      <details id="manual"><summary>Type an order instead</summary><label class="fieldlabel" for="typed">Hinglish order text</label><textarea id="typed" rows="3" placeholder="ABC ko das carton Lux sabun, kal"></textarea><button class="secondary full" id="extract">Check typed order</button></details>
     </section>
-    <section class="card review" aria-labelledby="reviewTitle"><div class="sectionhead"><span class="eyebrow">ORDER DESK</span><button id="newOrder" class="textbutton">+ New order</button></div>
-      <div id="empty"><div class="papericon">≡<span>✓</span></div><h2 id="reviewTitle">A clear order starts here.</h2><p class="muted">Your transcript and matched items appear side by side.<br>Check them before anything is saved.</p><div class="principles"><span>01 <b>Hear it</b></span><span>02 <b>Check it</b></span><span>03 <b>Confirm it</b></span></div><p class="fine">No automatic prices, discounts or billing changes.</p></div>
+    <section class="card" aria-labelledby="pasteTitle"><h2 id="pasteTitle">Paste a transcript</h2>
+      <p class="muted">Copy text from Samsung, another phone, or any transcription app.</p>
+      <form id="transcriptForm">
+        <label class="fieldlabel" for="typed">Call transcript</label>
+        <textarea id="typed" rows="7" maxlength="15000" minlength="3" required placeholder="Customer: ABC Traders ko 10 carton Lux sabun.&#10;Shopkeeper: Kal bhej denge."></textarea>
+        <p class="fine" id="transcriptHint"></p>
+        <label class="consent" id="transcriptConsentRow" hidden><input id="transcriptConsent" type="checkbox"><span>I have permission to send this transcript to the configured extraction provider.</span></label>
+        <button class="primary full" id="extract" type="submit">Review transcript</button>
+      </form>
+      <details class="sampleDetails"><summary>Try a sample order</summary><label class="fieldlabel" for="sample">Sample text</label><select id="sample"></select><button class="samplebutton full" id="trySample">Use this sample <span aria-hidden="true">→</span></button></details>
+    </section>
+    </div>
+  </section>
+  <section data-page="review" aria-labelledby="reviewTitle" hidden>
+    <div class="pageHeading"><h1 id="reviewTitle">Review order</h1><p>Compare the transcript against the party, items, quantities and delivery date.</p></div>
+    <section class="card review">
+      <div id="empty" class="emptyState"><h2>No order to review</h2><p class="muted">Record an order or paste a transcript to get started.</p><a class="navButton" href="#capture">Go to New order</a></div>
       <div id="draft" hidden><div class="sectionhead"><h2>Check the order</h2><span class="pill pending">Not saved</span></div><div class="compare"><div><h3>YOU SAID</h3><p id="transcript"></p></div><div><h3>WE UNDERSTOOD</h3><p id="understood"></p></div></div><div id="lines"></div>
         <div class="clarify" id="clarify" hidden><span class="eyebrow">ONE QUICK QUESTION</span><h3 id="question"></h3><div id="choices" class="choices"></div><label class="fieldlabel" for="answer">Your answer</label><div class="buttonrow"><input id="answer" placeholder="Speak or type one answer"><button id="answerMic" class="secondary" aria-label="Record answer">🎙</button><button id="answerSend" class="primary">Answer</button></div></div>
         <div class="correction" id="correction" hidden><label for="correctionText" class="fieldlabel" id="correctionLabel">Correct this line</label><div class="buttonrow"><input id="correctionText" placeholder="nahi, aath carton"><button id="correctionMic" class="secondary" aria-label="Record correction">🎙</button><button id="correctSend" class="secondary">Apply</button></div></div>
-        <div id="confirmArea" hidden><button class="secondary full" id="readback">◖)) &nbsp; Read order back</button><p class="fine" id="voiceLabel">AI / device-generated voice. Listen and check every quantity.</p><label class="consent"><input id="reviewed" type="checkbox"><span>I checked the party, every item, quantity, unit and delivery date.</span></label><button id="confirm" class="primary full big" disabled>Haan, pakka · Confirm order ✓</button><button id="confirmMic" class="textbutton full">🎙 Say “haan, pakka”</button><p class="fine center">Only your confirmation saves this order.</p></div>
+        <div id="confirmArea" hidden><button class="secondary full" id="readback">Read order back</button><p class="fine" id="voiceLabel">AI / device-generated voice. Listen and check every quantity.</p><label class="consent"><input id="reviewed" type="checkbox"><span>I checked the party, every item, quantity, unit and delivery date.</span></label><button id="confirm" class="primary full big" disabled>Confirm order</button><button id="confirmMic" class="textbutton full">🎙 Say “haan, pakka”</button></div>
+        <a class="subLink" href="#capture">Back to order input</a>
       </div>
-      <div id="done" hidden><div class="successmark">✓</div><p class="eyebrow">CONFIRMED BY YOU</p><h2>Parchi taiyaar hai.</h2><p class="muted" id="savedNote"></p><div id="parchi" class="parchi"></div><div class="buttonrow"><button class="primary" id="print">Print parchi</button><button class="secondary" id="csv">↓ CSV review sheet</button></div><p class="fine">For manual review and billing entry. BUSY import compatibility has not been tested.</p><div class="dispatch"><h3>Goods left the shop?</h3><p class="muted">“ABC ka maal gaya, rickshaw se.”</p><label for="dispatchText" class="fieldlabel">Dispatch update</label><div class="buttonrow"><input id="dispatchText" placeholder="ABC ka maal gaya, rickshaw se"><button class="secondary" id="dispatchMic" aria-label="Record dispatch">🎙</button></div><button class="secondary full" id="prepareDispatch">Check dispatch</button><div id="dispatchReview" class="clarify" hidden><p id="dispatchReadback"></p><button id="confirmDispatch" class="primary full">Confirm dispatch</button></div><p id="dispatchStatus" class="dispatchstatus"></p></div></div>
     </section>
-  </div>
-  <section class="history"><div class="sectionhead"><div><p class="eyebrow">THIS DEVICE</p><h2>Confirmed orders</h2></div><button class="textbutton danger" id="clearAll">Clear my demo data</button></div><div id="orders"><p class="muted">No confirmed orders yet.</p></div></section>
-  <footer><span>Bol-ke-Order · Scaler Round 2 prototype</span><span>Sample catalog · 20 items · 5 parties</span><details><summary>Privacy & limitations</summary><p>No login. Use synthetic data on a public demo. Device session isolates demo orders; this is not production access control. Successful audio is removed from the server. Failed audio expires within the configured retention plus one cleanup minute. Device audio expires after 24 hours when the app is next opened. Orders expire after the configured retention. Browser sample orders stay on this device until cleared. Drafts expire after one hour. Chunk boundaries can split speech. Accents, noise and speech accuracy need a real pilot. Read back every quantity; voice models can be wrong. No dues, payments, inventory or direct BUSY integration.</p></details></footer>
+  </section>
+  <section data-page="orders" aria-labelledby="ordersTitle" hidden>
+    <div class="pageHeading pageHeadingAction"><div><h1 id="ordersTitle">Orders</h1><p>Open a confirmed order to print its parchi or export a CSV.</p></div><button class="secondary" id="newOrder">Start a new order</button></div>
+    <div class="recordGrid">
+      <section class="card"><h2>Confirmed orders</h2><div id="orders"><p class="muted">No confirmed orders yet.</p></div></section>
+      <section class="card" id="done" hidden><h2>Order parchi</h2><p class="muted" id="savedNote"></p><div id="parchi" class="parchi"></div><div class="buttonrow"><button class="primary" id="print">Print parchi</button><button class="secondary" id="csv">CSV review sheet</button><button class="secondary" id="openDispatch">Go to dispatch</button></div><p class="fine">The CSV is for manual billing review. BUSY import compatibility has not been tested.</p></section>
+    </div>
+  </section>
+  <section data-page="dispatch" aria-labelledby="dispatchTitle" hidden>
+    <div class="pageHeading"><h1 id="dispatchTitle">Dispatch</h1><p>Choose a confirmed order and verify the dispatch update before saving it.</p></div>
+    <section class="card narrowCard">
+      <label class="fieldlabel" for="dispatchOrder">Confirmed order</label><select id="dispatchOrder"></select>
+      <p class="dispatchstatus" id="dispatchStatus" role="status"></p>
+      <div id="dispatchControls" hidden>
+        <label for="dispatchText" class="fieldlabel">Dispatch update</label><div class="buttonrow"><input id="dispatchText" placeholder="ABC ka maal gaya, rickshaw se"><button class="secondary" id="dispatchMic" aria-label="Record dispatch">🎙</button></div>
+        <p class="fine" id="dispatchVoiceStatus" role="status"></p>
+        <button class="secondary full" id="prepareDispatch">Review dispatch</button>
+        <div id="dispatchReview" class="clarify" hidden><p id="dispatchReadback"></p><button class="primary full" id="confirmDispatch">Confirm dispatch</button></div>
+      </div>
+    </section>
+  </section>
+  <section data-page="items" aria-labelledby="itemsTitle" hidden>
+    <div class="pageHeading pageHeadingAction"><div><h1 id="itemsTitle">Items</h1><p>Names, codes and aliases used to match order lines.</p></div><a class="navButton" href="#item-editor">Add item</a></div>
+    <section class="card">
+      <label for="itemSearch" class="fieldlabel">Search items</label><input id="itemSearch" type="search" placeholder="Search by name, code or alias">
+      <p class="muted" id="itemCount" role="status"></p>
+      <div id="itemList" class="itemList"></div>
+    </section>
+  </section>
+  <section data-page="item-editor" aria-labelledby="editorTitle" hidden>
+    <div class="pageHeading"><h1 id="editorTitle">Add item</h1><p>Use the same item code you use when reviewing orders for billing.</p></div>
+    <section class="card narrowCard">
+      <form id="itemForm">
+        <label class="fieldlabel" for="itemCode">Item code</label><input id="itemCode" required maxlength="30" placeholder="e.g. TEA-01" autocapitalize="characters">
+        <label class="fieldlabel" for="itemName">Item name</label><input id="itemName" required maxlength="100" placeholder="e.g. Assam Tea">
+        <label class="fieldlabel" for="itemAliases">Aliases <small>(optional)</small></label><textarea id="itemAliases" rows="3" maxlength="1700" placeholder="e.g. assam chai, loose tea"></textarea>
+        <p class="fine">Separate nicknames or alternate spellings with commas.</p>
+        <div class="buttonrow"><button type="submit" class="primary" id="saveItem">Save item</button><a href="#items" class="subLink">Cancel</a><button class="textbutton danger" type="button" id="removeItem" hidden>Remove item</button></div>
+        <div class="clarify" id="removeConfirm" hidden><p id="removeNote"></p><div class="buttonrow"><button class="dangerButton" type="button" id="confirmRemove">Remove from catalog</button><button class="secondary" type="button" id="cancelRemove">Keep item</button></div></div>
+      </form>
+    </section>
+  </section>
+  <footer><span>Bol-ke-Order · Scaler Round 2 prototype</span><details><summary>Privacy &amp; data</summary><p>Use fictional orders on the public demo. Public orders and catalog edits stay in this browser. The private app stores confirmed orders and catalog changes in SQLite for this browser session. Pasted transcripts are used to create a draft. Review every line before confirming.</p><button class="textbutton danger" id="clearAll" type="button">Clear orders and retained audio</button></details></footer>
 </main><div id="toast" role="status" aria-live="polite" hidden></div><script type="module" src="/app.mjs"></script>
 </body></html>

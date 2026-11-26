@@ -2,7 +2,7 @@
 
 ## Verified locally
 
-`npm test`: **25 passed, 0 failed, 0 skipped** on Node.js 24.16.0, Windows.
+`npm test`: **28 passed, 0 failed, 0 skipped** on Node.js 24.16.0, Windows.
 
 - Ten synthetic Hinglish text phrases: six complete orders, ambiguous Sharma, generic soap brand, conflicting `das ya bees`, and an unknown product. The expected unresolved fields remain unresolved. These are text-rule tests, not ten spoken-audio accuracy trials.
 - Fresh keyless process startup and full HTTP flow: extract, no premature persistence, line-only correction, stale revision rejection, explicit review, explicit confirmation, duplicate-confirm idempotency, cross-session isolation, dispatch readback stage, explicit dispatch confirm, rejection of repeated dispatch and mismatched parties.
@@ -22,6 +22,7 @@ Browser interaction on the actual running SQLite app:
 - Conflicting quantity and generic soap brand showed one yellow clarification; answering resolved only the selected field.
 - Tested the 390 x 844 mobile breakpoint; the layout used one column and DOM scroll width equalled viewport width (no horizontal overflow).
 - Hosted-build browser test: toggled light and dark, reloaded to verify persistence, transcribed the generated English audio sample locally, and confirmed the resulting ABC Traders order with 20 kg of sugar.
+- Workspace update browser test: added a catalog item, matched it from a pasted transcript with speaker labels and timestamps, confirmed and dispatched the order, edited the item code, reloaded, and removed the item. The original parchi retained its item code. All six tabs fit on the mobile viewport.
 
 ## Not yet verified
 

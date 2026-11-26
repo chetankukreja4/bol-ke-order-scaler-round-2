@@ -4,7 +4,7 @@ import {readFile,writeFile,mkdir,readdir,stat,unlink} from 'node:fs/promises';
 import {join,resolve,extname} from 'node:path';
 import {Store} from './store.mjs';
 import {config,extract,transcribe,speech} from './providers.mjs';
-import {makeDraft,sampleExtract,question,answer,correct,readback,dispatchParse,phrases} from './public/engine.mjs';
+import {makeDraft,sampleExtract,transcriptExtract,question,answer,correct,readback,dispatchParse,phrases} from './public/engine.mjs';
 const dataDir=resolve(process.env.DATA_DIR||'./data'),audioDir=join(dataDir,'audio');await mkdir(audioDir,{recursive:true});
 const store=new Store(dataDir),drafts=new Map(),jobs=new Map(),dispatches=new Map(),limits=new Map();
 const retention=Math.max(1,Number(process.env.AUDIO_RETENTION_HOURS)||24),days=Math.max(1,Number(process.env.ORDER_RETENTION_DAYS)||7);
@@ -15,7 +15,7 @@ clean();await pruneAudio();const timer=setInterval(()=>{clean();pruneAudio().cat
 async function body(req,max=100000){let total=0;const chunks=[];for await(const c of req){total+=c.length;if(total>max)throw Error('File or request is too large.');chunks.push(c);}return Buffer.concat(chunks);}
 function json(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(value));}
 function own(map,id,sid){const x=map.get(id);if(!x||x.sid!==sid)throw Error('Session expired. Please start again.');return x;}
-function newDraft(sid,raw,text){const d=makeDraft(raw,text);const id=randomUUID();drafts.set(id,{sid,time:Date.now(),revision:0,d});return {id,revision:0,d,question:question(d),readback:readback(d)};}
+function newDraft(sid,raw,text){const items=store.items(sid);const d=makeDraft(raw,text,undefined,items);const id=randomUUID();drafts.set(id,{sid,time:Date.now(),revision:0,d,items});return {id,revision:0,d,question:question(d),readback:readback(d)};}
 function snapshot(id,x){return {id,revision:x.revision,d:x.d,question:question(x.d),readback:readback(x.d)};}
 function checkRevision(x,b){if(b.revision!==x.revision)throw Error('Order changed. Review the latest version.');}
 function assertReal(){if(!usable())throw Error('Real voice is disabled. Use a sample, or configure keys in a private deployment.');}
@@ -30,6 +30,7 @@ const server=http.createServer(async(req,res)=>{try{
   const path=url.pathname;
   if(path==='/api/config')return json(res,200,{mode:usable()?'live':'sample',publicDemo:config().publicDemo,storage:'SQLite',audioRetentionHours:retention,orderRetentionDays:days});
   if(path==='/api/orders'&&req.method==='GET')return json(res,200,{orders:store.list(sid)});
+  if(path==='/api/catalog'&&req.method==='GET')return json(res,200,{items:store.items(sid)});
   if(path==='/api/reset'&&req.method==='POST'){store.clear(sid);for(const map of [drafts,dispatches])for(const [id,x]of map)if(x.sid===sid)map.delete(id);for(const [id,j]of jobs)if(j.sid===sid){j.deleted=true;await unlink(j.path).catch(()=>{});jobs.delete(id);}return json(res,200,{ok:true});}
   if(path==='/api/audio'&&req.method==='POST'){
     assertReal();if(req.headers['x-consent']!=='yes')throw Error('Recording consent is required.');
@@ -38,8 +39,17 @@ const server=http.createServer(async(req,res)=>{try{
   }
   if(path.startsWith('/api/jobs/')){const id=path.split('/').pop(),j=own(jobs,id,sid);if(req.method==='DELETE'){j.deleted=true;await unlink(j.path).catch(()=>{});jobs.delete(id);return json(res,200,{ok:true});}if(req.method==='POST'){assertReal();if(j.state==='failed')startJob(id,j);}return json(res,200,{id,state:j.state,progress:j.progress,error:j.error,result:j.result,transcript:j.transcript});}
   const b=req.method==='POST'?JSON.parse((await body(req)).toString()||'{}'):{};
-  if(path==='/api/extract'&&req.method==='POST'){const text=String(b.text||'').trim();if(text.length<3||text.length>15000)throw Error('Enter a short order.');if(config().publicDemo&&!phrases.includes(text))throw Error('Public demo accepts only the synthetic sample phrases.');const raw=usable()?await extract(text):sampleExtract(text);return json(res,200,newDraft(sid,raw,text));}
-  if(path==='/api/draft/answer'){const x=own(drafts,b.id,sid);checkRevision(x,b);answer(x.d,String(b.value||''));x.revision++;return json(res,200,snapshot(b.id,x));}
+  if(path==='/api/catalog'&&req.method==='POST')return json(res,200,{items:store.updateItems(sid,b)});
+  if(path==='/api/extract'&&req.method==='POST'){
+    const text=String(b.text||'').trim();
+    const pasted=b.source==='transcript';
+    if(text.length<3||text.length>15000)throw Error('Enter a transcript of 3 to 15,000 characters.');
+    if(config().publicDemo&&!pasted&&!phrases.includes(text))throw Error('Public demo accepts only the synthetic sample phrases.');
+    if(pasted&&usable()&&b.authorized!==true)throw Error('Confirm permission to process this transcript.');
+    const raw=usable()?await extract(text):pasted?transcriptExtract(text):sampleExtract(text);
+    return json(res,200,newDraft(sid,raw,text));
+  }
+  if(path==='/api/draft/answer'){const x=own(drafts,b.id,sid);checkRevision(x,b);answer(x.d,String(b.value||''),x.items);x.revision++;return json(res,200,snapshot(b.id,x));}
   if(path==='/api/draft/correct'){const x=own(drafts,b.id,sid);checkRevision(x,b);correct(x.d,b.index,String(b.text||''));x.revision++;return json(res,200,snapshot(b.id,x));}
   if(path==='/api/draft/review'){const x=own(drafts,b.id,sid);checkRevision(x,b);if(question(x.d))throw Error('Resolve missing details first.');x.d.reviewed=true;return json(res,200,snapshot(b.id,x));}
   if(path==='/api/confirm'){const x=own(drafts,b.id,sid);checkRevision(x,b);if(question(x.d)||!x.d.reviewed||b.confirmed!==true)throw Error('Review every quantity and confirm first.');const order={id:randomUUID(),party:x.d.party,items:x.d.items.map(({code,name,quantity,unit})=>({code,name,quantity,unit})),date:x.d.date,status:'confirmed',created:new Date().toISOString()};return json(res,200,{order:store.save(sid,b.id,order)});}

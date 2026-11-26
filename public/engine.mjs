@@ -21,7 +21,41 @@ export const parties = [
 const hindi = {'एक':'ek','दो':'do','तीन':'teen','चार':'chaar','पांच':'paanch','पाँच':'paanch','छह':'chhe','सात':'saat','आठ':'aath','नौ':'nau','दस':'das','बीस':'bees','पच्चीस':'pachees','साबुन':'sabun','तेल':'tel','कल':'kal','आज':'aaj','कार्टन':'carton','पेटी':'peti','किलो':'kg','नमक':'namak','चीनी':'chini','लक्स':'lux','हाँ':'haan','पक्का':'pakka','नहीं':'nahi','चावल':'chawal','आटा':'atta','परसों':'parso','एबीसी':'abc'};
 export function norm(s='') {
   return String(s).toLowerCase().replace(/[०-९]/g,x=>String('०१२३४५६७८९'.indexOf(x)))
-    .replace(/[\u0900-\u097f]+/g,x=>hindi[x]||x).replace(/(?<!\d)\.|\.(?!\d)/g,' ').replace(/[^\p{L}\p{N}.\- ]/gu,' ').replace(/\s+/g,' ').replace(/\ba b c\b/g,'abc').trim();
+    .replace(/[\u0900-\u097f]+/g,x=>hindi[x]||x).replace(/(?<!\d)\.|\.(?!\d)/g,' ').replace(/[^\p{L}\p{M}\p{N}.\-_ ]/gu,' ').replace(/\s+/g,' ').replace(/\ba b c\b/g,'abc').trim();
+}
+
+export function changeCatalog(items, change) {
+  const original = String(change.originalCode ?? '').trim().toUpperCase();
+  const index = items.findIndex(item => item.code === original);
+  if (original && index < 0) throw Error('This item no longer exists. Reload the catalog.');
+  if (change.remove === true) {
+    if (index < 0) throw Error('Choose an item to remove.');
+    return items.filter((_, position) => position !== index);
+  }
+  const code = String(change.code ?? '').trim().toUpperCase();
+  const name = String(change.name ?? '').trim().replace(/\s+/g, ' ');
+  if (!/^[A-Z0-9][A-Z0-9_-]{0,29}$/.test(code)) {
+    throw Error('Enter an item code with up to 30 letters, numbers, hyphens or underscores.');
+  }
+  if (!name || name.length > 100 || !/\p{L}|\p{N}/u.test(name)) {
+    throw Error('Enter an item name of up to 100 characters.');
+  }
+  if (items.some((item, position) => position !== index && item.code === code)) {
+    throw Error('That item code is already in use.');
+  }
+  const aliases = [...new Set(String(change.aliases ?? '').split(/[,\n]/).map(norm).filter(Boolean))];
+  if (aliases.length > 20 || aliases.some(alias => alias.length > 80)) {
+    throw Error('Use up to 20 aliases, each up to 80 characters.');
+  }
+  const next = [...items];
+  const item = {code, name, aliases};
+  if (index < 0) {
+    if (next.length >= 500) throw Error('This catalog can store up to 500 items.');
+    next.push(item);
+  } else {
+    next[index] = item;
+  }
+  return next;
 }
 const numbers={ek:1,one:1,do:2,two:2,teen:3,three:3,char:4,chaar:4,four:4,panch:5,paanch:5,five:5,chhe:6,che:6,six:6,saat:7,seven:7,aath:8,ath:8,eight:8,nau:9,nine:9,das:10,dus:10,ten:10,gyarah:11,eleven:11,barah:12,twelve:12,pandra:15,pandrah:15,fifteen:15,bees:20,twenty:20,pachees:25,pachis:25,pachchees:25,'twenty five':25,tees:30,thirty:30,pachas:50,fifty:50,sau:100,hundred:100};
 export function quantity(s) {
@@ -41,9 +75,18 @@ export function dateValue(raw,base=today()) {
 function distance(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]));return d[a.length][b.length];}
 function score(a,b){return 1-distance(a,b)/Math.max(a.length,b.length,1);}
 const fillers=new Set(['aur','and','bhejna','bhej','dena','de','do','kal','aaj','parso','tomorrow','today','please','chahiye','delivery','ko','ke','liye','of']);
-export function matches(raw) {
-  const t=norm(raw), words=t.split(' ').filter(w=>!fillers.has(w));
-  const ranked=catalog.map(p=>{const nameWords=norm(p.name).split(' ');const tokens=[...p.aliases,...nameWords];const exact=words.length>0&&words.every(w=>tokens.includes(w));const brand=words.filter(w=>!['soap','sabun','oil','tel','rice','chawal','atta','flour','biscuit','biscuits','tea','chai','paste','toothpaste','detergent'].includes(w));return {...p,exact,score:exact?1:Math.max(...tokens.map(a=>score(words.join(' '),a))),brand:brand.length};}).sort((a,b)=>b.score-a.score||a.code.localeCompare(b.code));
+export function matches(raw, items = catalog) {
+  const input = norm(raw).slice(0, 180);
+  const byCode = items.find(item => norm(item.code) === input);
+  if (byCode) return {selected: byCode, options: [byCode]};
+  const words = input.split(' ').filter(word => word && !fillers.has(word));
+  const ranked = items.map(item => {
+    const names = [norm(item.name), ...item.aliases.map(norm)];
+    const tokens = names.flatMap(name => name.split(' '));
+    const exact = words.length > 0 && words.every(word => tokens.includes(word));
+    const similarity = exact ? 1 : Math.max(...[...names, ...tokens].map(name => score(words.join(' '), name)));
+    return {...item, exact, score: similarity};
+  }).sort((a,b)=>b.score-a.score||a.code.localeCompare(b.code));
   const exact=ranked.filter(p=>p.exact);return {selected:exact.length===1?exact[0]:null,options:(exact.length?exact:ranked).slice(0,3)};
 }
 export function partyMatches(raw) {const t=norm(raw);const exact=parties.filter(p=>p.aliases.includes(t)||norm(p.name)===t||norm(p.id)===t);return {selected:exact.length===1?exact[0]:null,options:exact.length?exact:parties.slice().sort((a,b)=>score(t,norm(b.name))-score(t,norm(a.name))).slice(0,3)};}
@@ -58,10 +101,42 @@ export function sampleExtract(text) {
   const before=t.slice(0,found[0]?.index??t.length).replace(/\b(wale|ko|ke|liye|order|ji)\b/g,' ').trim();
   return {party:before,items,delivery_date:date,unclear:false};
 }
-export function makeDraft(raw,transcript,base=today()) {
+export function transcriptExtract(text) {
+  const turns = text.split(/\r?\n/).map(line => line.trim()
+    .replace(/^\[?\d{1,2}:\d{2}(?::\d{2})?\]?[ \t–-]*/, '')
+    .replace(/^(?:speaker\s*\d+|customer|buyer|shopkeeper|seller|agent|me|you|person\s*\d+)\s*:\s*/i, ''))
+    .filter(Boolean);
+  const candidates = new Set();
+  const items = [];
+  // Keep independent speaker turns separate. Do not attach the next speaker's
+  // words to an item name or assume a delivery date from a timestamp.
+  for (const turn of turns) {
+    const extracted = sampleExtract(turn);
+    const party = partyMatches(extracted.party).selected;
+    if (party) candidates.add(party.id);
+    items.push(...extracted.items);
+  }
+  const spoken = norm(turns.join(' '));
+  if (!candidates.size) {
+    for (const party of parties) {
+      if ([party.id, party.name, ...party.aliases].some(alias =>
+        (' ' + spoken + ' ').includes(' ' + norm(alias) + ' '))) candidates.add(party.id);
+    }
+  }
+  const dates = [...spoken.matchAll(/\b(day after tomorrow|tomorrow|today|parso|kal|aaj|\d{4}-\d{2}-\d{2})\b/g)]
+    .map(match => match[0]);
+  const distinctDates = new Set(dates.map(date => dateValue(date) || date));
+  return {
+    party: candidates.size === 1 ? [...candidates][0] : '',
+    items,
+    delivery_date: distinctDates.size === 1 ? dates[0] : '',
+    unclear: false,
+  };
+}
+export function makeDraft(raw,transcript,base=today(),catalogItems=catalog) {
   if(!raw||typeof raw.party!=='string'||!Array.isArray(raw.items)||raw.items.length>50)throw Error('Order fields invalid. Please retry.');
   const p=partyMatches(raw.party);
-  const items=raw.items.map((x,i)=>{const m=matches(String(x.item||''));const q=quantity(x.quantity);const evidence=norm(x.evidence||'');const grounded=!!evidence&&norm(transcript).includes(evidence)&&(' '+evidence+' ').includes(' '+norm(x.quantity)+' ');return {line:i+1,heard:String(x.item||''),quantity:grounded?q:null,quantityHeard:String(x.quantity||''),unit:unit(x.unit),code:m.selected?.code||null,name:m.selected?.name||null,options:m.options.map(p=>({code:p.code,name:p.name})),reviewed:false};});
+  const items=raw.items.map((x,i)=>{const m=matches(String(x.item||''),catalogItems);const q=quantity(x.quantity);const evidence=norm(x.evidence||'');const grounded=!!evidence&&norm(transcript).includes(evidence)&&(' '+evidence+' ').includes(' '+norm(x.quantity)+' ');return {line:i+1,heard:String(x.item||''),quantity:grounded?q:null,quantityHeard:String(x.quantity||''),unit:unit(x.unit),code:m.selected?.code||null,name:m.selected?.name||null,options:m.options.map(p=>({code:p.code,name:p.name})),reviewed:false};});
   return {transcript,party:p.selected?.id||null,partyHeard:raw.party,partyOptions:p.options,items,date:dateValue(raw.delivery_date,base),dateHeard:raw.delivery_date||'',unclear:!!raw.unclear,reviewed:false};
 }
 export function question(d) {
@@ -72,11 +147,11 @@ export function question(d) {
   if(!d.date)return {kind:'date',text:'Kab bhejna hai? Aaj, kal, ya date bolein.'};
   return null;
 }
-export function answer(d,value) {
+export function answer(d,value,catalogItems=catalog) {
   const q=question(d);if(!q)throw Error('No question pending.');
   if(q.kind==='unclear'||q.kind==='empty')throw Error('Please capture the order again.');
   if(q.kind==='party'){const p=partyMatches(value);if(!p.selected)throw Error('Choose one party.');d.party=p.selected.id;}
-  if(q.kind==='item'){const p=catalog.find(p=>norm(p.code)===norm(value))||matches(value).selected;if(!p)throw Error('Choose a catalog item.');Object.assign(d.items[q.index],{code:p.code,name:p.name});}
+  if(q.kind==='item'){const p=matches(value,catalogItems).selected;if(!p)throw Error('Choose a catalog item.');Object.assign(d.items[q.index],{code:p.code,name:p.name});}
   if(q.kind==='quantity'){const n=quantity(value);if(!n)throw Error('Say one positive quantity.');d.items[q.index].quantity=n;}
   if(q.kind==='unit'){const u=unit(value);if(!u)throw Error('Choose a supported unit.');d.items[q.index].unit=u;}
   if(q.kind==='date'){const date=dateValue(value);if(!date)throw Error('Use aaj, kal, parso or YYYY-MM-DD.');d.date=date;}
