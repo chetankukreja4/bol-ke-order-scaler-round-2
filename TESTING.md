@@ -25,10 +25,13 @@ Browser interaction on the actual running SQLite app:
 
 ## Not yet verified
 
-- **Clean Docker build/startup**: this computer has no Docker installation or WSL runtime. Dockerfile, Compose, health check, persistent volume and fresh-checkout GitHub Actions workflow are supplied, but are not a recorded successful container run. Run the workflow or `docker compose up --build -d --wait` on a Docker host before submission.
 - **Private voice provider and real-world recognition accuracy**: no API key was supplied. Private provider wiring was tested against a mock. The browser model was exercised with a generated sample. Live microphone capture and recognition in noisy shops or across regional accents remain unverified.
 - Physical printer output. The A5 print stylesheet and parchi UI are implemented; a paper print was not made.
 - BUSY import compatibility, direct integration, tax invoice validity, shop pilot outcomes and customer willingness to pay.
 - Public/unlisted YouTube upload and competition submission. Preparing a video file does not create a YouTube URL.
 
-Always inspect actual CI results. The public demo uses browser storage and processes short audio locally. The private app uses SQLite.
+## Verified on GitHub Actions
+
+The [fresh checkout run](https://github.com/chetankukreja4/bol-ke-order-scaler-round-2/actions/runs/45885083884) for app commit `ea052a6` passed the clean Docker Compose build, keyless startup, order and dispatch flow, and SQLite persistence across a container restart.
+
+The public demo uses browser storage and processes short audio locally. The private app uses SQLite.
